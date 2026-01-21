@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#7f8f44">
+    <title>Work Time Calculator</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⏰</text></svg>">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #eef2cc 0%, #dde4b5 100%);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 450px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            width: 100%;
+        }
+        
+        h1 {
+            color: #3a3a1f;
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid rgba(200, 206, 157, 0.5);
+        }
+        
+        .subtitle {
+            color: #4d4d33;
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+        
+        .card {
+            background: rgba(246, 248, 222, 0.95);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 25px rgba(127, 143, 68, 0.15);
+            border: 1px solid rgba(170, 180, 127, 0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 30px rgba(127, 143, 68, 0.25);
+        }
+        
+        h2 {
+            color: #4d4d33;
+            margin-bottom: 20px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(200, 206, 157, 0.5);
+        }
+        
+        .input-group {
+            margin-bottom: 25px;
+        }
+        
+        .input-group:last-child {
+            margin-bottom: 0;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 500;
+            color: #4d4d33;
+            font-size: 1rem;
+        }
+        
+        input[type="time"],
+        input[type="number"] {
+            width: 100%;
+            padding: 16px;
+            border: 2px solid #aab47f;
+            border-radius: 10px;
+            font-size: 16px;
+            background: white;
+            color: #333;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+        
+        input[type="time"]:focus,
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #7f8f44;
+            box-shadow: 0 0 0 3px rgba(127, 143, 68, 0.3);
+            transform: translateY(-1px);
+        }
+        
+        input[type="number"] {
+            -moz-appearance: textfield;
+        }
+        
+        input[type="number"]::-webkit-outer-spin-button,
+        input[type="number"]::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        
+        .clock-container {
+            text-align: center;
+            padding: 15px 0;
+        }
+        
+        .clock-label {
+            color: #4d4d33;
+            margin-bottom: 10px;
+            font-weight: 500;
+            font-size: 1rem;
+        }
+        
+        .clock-display {
+            font-size: 2.8rem;
+            font-weight: 700;
+            color: #3a3a1f;
+            letter-spacing: 1px;
+            margin: 10px 0;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .time-left-container {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 12px;
+            padding: 5px 15px;
+            margin: 15px 0;
+            border: 2px solid;
+        }
+        
+        .time-left-label {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 5px;
+        }
+        
+        .time-left-display {
+            font-size: 2.2rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+        
+        .negative {
+            color: #d9534f;
+            border-color: rgba(217, 83, 79, 0.3);
+        }
+        
+        .positive {
+            color: #5cb85c;
+            border-color: rgba(92, 184, 92, 0.3);
+        }
+        
+        .result-card {
+            background: linear-gradient(135deg, #aab47f 0%, #8aa25d 100%);
+            color: white;
+            text-align: center;
+            padding: 30px 25px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .result-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
+            background-size: 20px 20px;
+            animation: float 20s linear infinite;
+        }
+        
+        .result-card h2 {
+            color: white;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+            position: relative;
+            z-index: 1;
+        }
+        
+        .end-time {
+            font-size: 3.2rem;
+            font-weight: 800;
+            margin: 20px 0;
+            letter-spacing: 2px;
+            text-shadow: 0 3px 6px rgba(0,0,0,0.2);
+            position: relative;
+            z-index: 1;
+        }
+        
+        .go-home-active {
+            animation: pulse 1.5s infinite;
+        }
+        
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 8px 25px rgba(127, 143, 68, 0.15);
+            }
+            50% {
+                box-shadow: 0 8px 35px rgba(127, 143, 68, 0.4), 0 0 30px rgba(138, 162, 93, 0.3);
+            }
+            100% {
+                box-shadow: 0 8px 25px rgba(127, 143, 68, 0.15);
+            }
+        }
+        
+        @keyframes float {
+            0% {
+                transform: translate(0, 0) rotate(0deg);
+            }
+            100% {
+                transform: translate(20px, 20px) rotate(360deg);
+            }
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            color: #4d4d33;
+            font-size: 0.85rem;
+            opacity: 0.7;
+            padding: 20px;
+        }
+        
+        .instructions {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            border: 2px dashed #aab47f;
+            display: none;
+        }
+        
+        .instructions.show {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .instructions h3 {
+            color: #3a3a1f;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+        
+        .instructions ol {
+            margin-left: 20px;
+            margin-bottom: 15px;
+        }
+        
+        .instructions li {
+            margin-bottom: 8px;
+            line-height: 1.4;
+        }
+        
+        .instructions code {
+            background: #f6f8de;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 0.85rem;
+            display: inline-block;
+            margin: 2px 0;
+        }
+        
+        .mobile-button {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            background: linear-gradient(135deg, #7f8f44 0%, #aab47f 100%);
+            color: white;
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            border: none;
+            font-size: 28px;
+            cursor: pointer;
+            box-shadow: 0 6px 20px rgba(127, 143, 68, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+        
+        .mobile-button:hover {
+            transform: scale(1.1) rotate(10deg);
+            box-shadow: 0 8px 25px rgba(127, 143, 68, 0.6);
+        }
+        
+        .close-button {
+            background: #d9534f;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 15px;
+            width: 100%;
+            transition: background 0.3s ease;
+        }
+        
+        .close-button:hover {
+            background: #c9302c;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 480px) {
+            body {
+                padding: 15px;
+            }
+            
+            .container {
+                padding-bottom: 80px;
+            }
+            
+            h1 {
+                font-size: 1.5rem;
+            }
+            
+            .card {
+                padding: 20px;
+            }
+            
+            .clock-display {
+                font-size: 2.2rem;
+            }
+            
+            .end-time {
+                font-size: 2.5rem;
+            }
+            
+            .time-left-display {
+                font-size: 1.8rem;
+            }
+            
+            .mobile-button {
+                width: 60px;
+                height: 60px;
+                font-size: 24px;
+                bottom: 20px;
+                right: 20px;
+            }
+        }
+        
+        @media (max-width: 350px) {
+            .clock-display {
+                font-size: 1.8rem;
+            }
+            
+            .end-time {
+                font-size: 2rem;
+            }
+            
+            input[type="time"],
+            input[type="number"] {
+                padding: 14px;
+                font-size: 14px;
+            }
+        }
+        
+        /* Dark mode support */
+        @media (prefers-color-scheme: dark) {
+            body {
+                background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+                color: #e0e0e0;
+            }
+            
+            .card {
+                background: rgba(40, 40, 40, 0.95);
+                border-color: rgba(100, 100, 100, 0.3);
+            }
+            
+            h1, h2, label, .clock-label {
+                color: #e0e0e0;
+            }
+            
+            .clock-display {
+                color: #ffffff;
+            }
+            
+            input[type="time"],
+            input[type="number"] {
+                background: #2d2d2d;
+                color: #ffffff;
+                border-color: #555;
+            }
+            
+            .result-card {
+                background: linear-gradient(135deg, #556b2f 0%, #6b8e23 100%);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>⏰ Work Time Calculator</h1>
+            <p class="subtitle">Know exactly when you can go home</p>
+        </header>
+        
+        <main>
+            <!-- Current Time -->
+            <div class="card">
+                <div class="clock-container">
+                    <div class="clock-label">Current Time</div>
+                    <div class="clock-display" id="current-time">00:00:00</div>
+                </div>
+            </div>
+            
+            <!-- Time Left / Overtime -->
+            <div class="card">
+                <div class="clock-container">
+                    <div class="clock-label">Time Left / Overtime</div>
+                    <div class="time-left-container" id="time-left-container">
+                        <div class="time-left-display" id="time-left">+00:00:00</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Schedule -->
+            <div class="card">
+                <h2>Your Schedule</h2>
+                <div class="input-group">
+                    <label for="start-time">When did you start working?</label>
+                    <input type="time" id="start-time" value="08:00">
+                </div>
+                <div class="input-group">
+                    <label for="required-time">How long do you have to work?</label>
+                    <input type="time" id="required-time" value="08:13" step="60">
+                </div>
+            </div>
+            
+            <!-- Breaks -->
+            <div class="card">
+                <h2>Breaks</h2>
+                <div class="input-group">
+                    <label for="break-time">Break time (minutes)</label>
+                    <input type="number" id="break-time" value="30" min="0" max="480">
+                </div>
+            </div>
+            
+            <!-- Go Home Time -->
+            <div class="card result-card" id="result-card">
+                <h2>You can go home at:</h2>
+                <div class="end-time" id="end-time">16:43:00</div>
+            </div>
+            
+            <!-- Instructions (hidden by default) -->
+            <div class="instructions" id="instructions">
+                <h3>📱 How to use on your phone:</h3>
+                <ol>
+                    <li><strong>On your laptop:</strong> Save this page (Ctrl+S) as "work-time.html"</li>
+                    <li><strong>Go to</strong> <a href="https://app.netlify.com/drop" target="_blank">app.netlify.com/drop</a></li>
+                    <li><strong>Drag and drop</strong> the HTML file into the browser window</li>
+                    <li><strong>You'll get a URL</strong> like: <code>https://your-app.netlify.app</code></li>
+                    <li><strong>Open this URL</strong> on your Samsung phone!</li>
+                </ol>
+                <button class="close-button" onclick="hideInstructions()">Close</button>
+            </div>
+        </main>
+        
+        <footer class="footer">
+            Made with ❤️ | Works on all devices
+        </footer>
+    </div>
+    
+    <!-- Mobile Button -->
+    <button class="mobile-button" onclick="showInstructions()" title="Use on phone">
+        📱
+    </button>
+    
+    <script>
+        // DOM Elements
+        const currentTimeEl = document.getElementById('current-time');
+        const timeLeftEl = document.getElementById('time-left');
+        const timeLeftContainer = document.getElementById('time-left-container');
+        const endTimeEl = document.getElementById('end-time');
+        const resultCard = document.getElementById('result-card');
+        const instructionsEl = document.getElementById('instructions');
+        
+        // Input Elements
+        const startTimeInput = document.getElementById('start-time');
+        const requiredTimeInput = document.getElementById('required-time');
+        const breakTimeInput = document.getElementById('break-time');
+        
+        // Helper: Convert HH:MM to seconds
+        function timeToSeconds(time) {
+            if (!time) return 0;
+            const [hours, minutes] = time.split(':').map(Number);
+            return hours * 3600 + minutes * 60;
+        }
+        
+        // Helper: Convert seconds to HH:MM:SS
+        function secondsToTime(seconds) {
+            const hours = Math.floor(seconds / 3600);
+            const minutes = Math.floor((seconds % 3600) / 60);
+            const secs = seconds % 60;
+            return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        }
+        
+        // Helper: Format signed time (+/- HH:MM:SS)
+        function formatSignedTime(seconds) {
+            const sign = seconds >= 0 ? '+' : '-';
+            const absSeconds = Math.abs(seconds);
+            return sign + secondsToTime(absSeconds);
+        }
+        
+        // Main calculation function
+        function calculateTimes() {
+            try {
+                // Get current time
+                const now = new Date();
+                const currentTimeStr = now.toTimeString().split(' ')[0];
+                currentTimeEl.textContent = currentTimeStr;
+                
+                // Get user inputs
+                const startTime = startTimeInput.value;
+                const requiredTime = requiredTimeInput.value;
+                const breakMinutes = parseInt(breakTimeInput.value) || 0;
+                
+                // Validate inputs
+                if (!startTime || !requiredTime) {
+                    endTimeEl.textContent = '--:--:--';
+                    timeLeftEl.textContent = '+00:00:00';
+                    timeLeftContainer.className = 'time-left-container';
+                    resultCard.classList.remove('go-home-active');
+                    return;
+                }
+                
+                // Convert to seconds
+                const startSeconds = timeToSeconds(startTime);
+                const requiredSeconds = timeToSeconds(requiredTime);
+                const breakSeconds = breakMinutes * 60;
+                
+                // Calculate end time
+                const endSeconds = startSeconds + requiredSeconds + breakSeconds;
+                const endTimeStr = secondsToTime(endSeconds);
+                endTimeEl.textContent = endTimeStr;
+                
+                // Calculate current time in seconds
+                const currentSeconds = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+                
+                // Calculate time difference
+                const diffSeconds = currentSeconds - endSeconds;
+                const timeLeftStr = formatSignedTime(diffSeconds);
+                timeLeftEl.textContent = timeLeftStr;
+                
+                // Update styling based on time difference
+                if (diffSeconds < 0) {
+                    // Time left (negative difference)
+                    timeLeftContainer.className = 'time-left-container negative';
+                    resultCard.classList.remove('go-home-active');
+                } else {
+                    // Overtime (positive difference)
+                    timeLeftContainer.className = 'time-left-container positive';
+                    
+                    // Add pulse animation if it's time to go home
+                    if (currentSeconds >= endSeconds) {
+                        resultCard.classList.add('go-home-active');
+                    } else {
+                        resultCard.classList.remove('go-home-active');
+                    }
+                }
+                
+            } catch (error) {
+                console.error('Calculation error:', error);
+                endTimeEl.textContent = 'Error';
+                timeLeftEl.textContent = '+00:00:00';
+            }
+        }
+        
+        // Show instructions for mobile use
+        function showInstructions() {
+            instructionsEl.classList.add('show');
+            
+            // Try to use Web Share API if available
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Work Time Calculator',
+                    text: 'Check when you can go home from work!',
+                    url: window.location.href
+                }).catch(() => {
+                    // User cancelled share
+                });
+            }
+        }
+        
+        // Hide instructions
+        function hideInstructions() {
+            instructionsEl.classList.remove('show');
+        }
+        
+        // Initialize
+        function init() {
+            // Set current time as default start time (rounded to nearest 15 minutes)
+            const now = new Date();
+            const hours = now.getHours().toString().padStart(2, '0');
+            const minutes = Math.floor(now.getMinutes() / 15) * 15;
+            const roundedMinutes = minutes.toString().padStart(2, '0');
+            
+            // Only set default start time if it's empty
+            if (startTimeInput.value === '08:00') {
+                startTimeInput.value = `${hours}:${roundedMinutes}`;
+            }
+            
+            // Add event listeners
+            startTimeInput.addEventListener('change', calculateTimes);
+            requiredTimeInput.addEventListener('change', calculateTimes);
+            breakTimeInput.addEventListener('input', calculateTimes);
+            
+            // Calculate initial values
+            calculateTimes();
+            
+            // Update every second
+            setInterval(calculateTimes, 1000);
+            
+            // Check if page is loaded on mobile
+            if (/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)) {
+                document.querySelector('.mobile-button').style.display = 'none';
+                document.querySelector('.subtitle').textContent = 'Optimized for mobile use';
+            }
+            
+            // Add today's date to footer
+            const today = new Date();
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.querySelector('.footer').innerHTML += 
+                `<br><small>${today.toLocaleDateString('de-DE', options)}</small>`;
+        }
+        
+        // Start the app when page loads
+        window.addEventListener('DOMContentLoaded', init);
+        
+        // Add to homescreen prompt for mobile
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            // Can show "Add to Home Screen" button here if needed
+        });
+    </script>
+</body>
+</html>
